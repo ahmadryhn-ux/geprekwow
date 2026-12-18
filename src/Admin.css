@@ -1,0 +1,91 @@
+.login { min-height:100dvh; display:grid; place-items:center; padding:16px; background:radial-gradient(ellipse at 10% 20%,#ffe6d7,transparent 70%),var(--paper) }
+.login .panel { width:min(100%,420px); padding:clamp(18px,5vw,36px); box-shadow:0 12px 60px #5116060c }
+.login h1 { font-size:24px }
+.admin { --sidebar:248px; background:#faf8f6; min-height:100dvh }
+.admin aside { position:fixed; inset:0 auto 0 0; width:var(--sidebar); display:flex; flex-direction:column; gap:12px; background:white; border-right:1px solid var(--line); padding:18px 14px; overflow-y:auto; z-index:5 }
+.admin aside .brand { font-size:26px; margin-left:12px }
+.admin aside .brand img { width:43px; height:43px }
+.admin aside small { font-size:10px; font-weight:800; letter-spacing:.12em; margin:28px 0 0 14px }
+.admin aside a:not(.brand),.admin aside button:not(.icon) { display:flex; align-items:center; gap:11px; font-weight:700; padding:13px; border-radius:13px; margin-block:4px; color:#655c56; width:100%; font-size:13px }
+.admin aside a:not(.brand):hover,.admin aside a[aria-current],.admin aside button:hover { color:var(--red); background:var(--soft) }
+.admin aside nav a span { margin-left:auto; color:white; background:var(--red); font-size:11px; border-radius:14px; padding:2px 7px }
+.admin aside div.mt-auto { border-top:1px solid var(--line) }
+.admin main { margin-left:var(--sidebar) }
+.admin header { height:78px; background:white; padding-inline:3vw; border-bottom:1px solid var(--line) }
+.admin h1 { font-size:24px }
+.admin h2 { font-size:18px }
+.admin .mobile-btn {display:none}
+.demo-mark { font-size:12px; font-weight:750; background:#fff4ce; color:#71420c; padding:6px 12px; border-radius:30px }
+.admin-body { padding:28px 3vw; margin:auto; max-width:1450px; gap:21px }
+.metrics,.dash-grid,.pair { display:grid; gap:17px }
+.metrics { grid-template-columns:repeat(4, minmax(0,1fr)) }
+.metrics a { cursor:default; padding:18px }
+.metrics a[href] { cursor:pointer }
+.metrics a[href]:hover { border-color:#edbcb8 }
+.metrics .row { font-size:13px; font-weight:650; color:var(--muted) }
+.metrics svg { color:var(--red) }
+.metrics strong { display:block; font-size:clamp(18px,1.75vw,30px); margin-top:12px; letter-spacing:-.04em }
+.dash-grid { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:start }
+.dash-grid .panel { font-size:13px; height:100% }
+.dash-grid .thumb { width:48px; height:45px }
+.dash-grid .link { display:flex; align-items:center; color:var(--red); font-weight:750; font-size:12px }
+.bars { height:170px; display:flex; align-items:flex-end; margin:24px 0 42px; border-bottom:1px solid var(--line); background:linear-gradient(var(--line) 1px,transparent 1px) 0 0 / 100% 25% }
+.bars button { height:100%; flex:1; position:relative; min-width:0; display:flex; align-items:flex-end; justify-content:center }
+.bars button span { width:72%; max-width:48px; background:#ffb6a3; min-height:2px; border-radius:7px 7px 0 0 }
+.bars button:hover span,.bars button[aria-pressed=true] span { background:var(--red) }
+.bars small { position:absolute; top:100%; margin-top:4px; font-size:11px }
+.admin .toolbar .field { width:auto; margin-top:0; border-radius:24px; padding:10px 15px }
+.list { padding:0 20px }
+.record { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 105px 20px; align-items:center; width:100%; gap:16px; text-align:left; padding:15px 5px; border-bottom:1px solid var(--line); font-size:13px }
+.record:last-child { border:none }
+.record:hover { background:var(--paper) }
+.record .status { justify-self:start }
+.record>svg { color:var(--muted) }
+.more { margin:20px auto; display:flex }
+.pair { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.recipe { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:12px }
+.photos { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:10px }
+.photos button { border:3px solid transparent; border-radius:12px; overflow:hidden }
+.photos button[aria-pressed=true] { border-color:var(--red) }
+.admin input[type=checkbox] { width:18px; height:18px; accent-color:var(--red) }
+.assistant { max-width:800px; width:100%; margin:14px auto; padding:28px; gap:24px; line-height:1.7 }
+.assistant .field { margin:0 }
+.assistant .question { align-self:flex-end; color:white; background:var(--red); padding:11px 18px; border-radius:18px 18px 0 18px }
+.answer { background:#f8f6f3; border-radius:18px 18px 18px 0; padding:18px; white-space:pre-line }
+
+@media(max-width:1100px) {
+  .admin { --sidebar:0px }
+  .admin aside { width:260px; display:none }
+  .admin aside.visible { display:flex }
+  .admin .mobile-btn { display:flex }
+  .scrim { background:#24130b66; position:fixed; inset:0; z-index:4 }
+}
+@media(max-width:800px) {
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .dash-grid { grid-template-columns:1fr }
+  .admin header { padding:0 13px; height:64px }
+  .admin h1 { font-size:20px }
+  .admin-body { padding:17px 14px; gap:15px }
+  .admin .toolbar .search { flex:1; min-width:0; width:auto }
+  .admin .toolbar .btn { font-size:12px; gap:4px; padding:0 11px }
+  .assistant { padding:16px }
+  .assistant .btn.light { min-height:34px; font-size:12px }
+}
+@media(max-width:600px) {
+  .metrics a { padding:14px }
+  .metrics .row { font-size:12px; gap:6px }
+  .metrics strong { margin-top:auto; font-size:clamp(14px,4.7vw,17px) }
+  .metrics a { display:flex; flex-direction:column; gap:10px }
+  .admin h1 { font-size:18px }
+  .demo-mark { display:none }
+  .admin .toolbar .field { font-size:12px; padding:10px }
+  .list { padding:0 12px }
+  .record { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 16px; gap:6px; padding-inline:0; font-size:12px }
+  .record>div:first-child { grid-row:span 2; display:block }
+  .record .status { grid-column:2; font-size:10px; padding:3px 8px }
+  .record>svg { grid-column:3; grid-row:1/3 }
+  .record small { font-size:11px }
+  .record img { height:32px; width:46px; border-radius:6px; margin-bottom:6px }
+  .pair { gap:9px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .photos { grid-template-columns:repeat(4,1fr) }
+}

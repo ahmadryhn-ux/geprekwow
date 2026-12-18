@@ -1,122 +1,73 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { CircleAlert, CircleCheck, X } from 'lucide-react'
+import { seed } from './demo'
+import Customer from './Customer'
+import Admin from './Admin'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const storageKey = 'geprekwow.demo.v1'
+const readPage = () => location.hash.slice(1) || 'menu'
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function readData() {
+  const saved = localStorage.getItem(storageKey)
+  return saved ? JSON.parse(saved) : seed()
 }
 
-export default App
+export default function App() {
+  const [page, setPage] = useState(readPage)
+  const [data, setData] = useState(readData)
+  const [toast, setToast] = useState(null)
+  useEffect(() => {
+    function navigate() {
+      setPage(readPage())
+      window.scrollTo(0, 0)
+    }
+    function sync(event) {
+      if (event.key === storageKey) setData(readData())
+    }
+    if (!localStorage.getItem(storageKey)) localStorage.setItem(storageKey, JSON.stringify(data))
+    window.addEventListener('hashchange', navigate)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('hashchange', navigate)
+      window.removeEventListener('storage', sync)
+    }
+  }, [data])
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 2800)
+    return () => clearTimeout(timer)
+  }, [toast])
+
+  function update(next, message) {
+    try {
+      const latest = localStorage.getItem(storageKey)
+      if (latest && latest !== JSON.stringify(data)) {
+        setData(JSON.parse(latest))
+        throw new Error('Data berubah di tab lain. Periksa kembali pesanan.')
+      }
+      const result = typeof next === 'function' ? next(data) : { ...data, ...next }
+      localStorage.setItem(storageKey, JSON.stringify(result))
+      setData(result)
+      if (message) setToast({ message })
+      return result
+    } catch (error) {
+      setToast({
+        message: error.name === 'QuotaExceededError' ? 'Penyimpanan browser penuh.' : error.message,
+        error: true,
+        target: document.querySelector('dialog[open]'),
+      })
+      return false
+    }
+  }
+
+  const props = { data, update, page }
+  return <>
+    {page.startsWith('admin') ? <Admin {...props}/> : <Customer key={page} {...props}/>}
+    {toast && createPortal(<div className={'notice row ' + (toast.error ? 'error' : '')} role="status">
+      {toast.error ? <CircleAlert/> : <CircleCheck/>}{toast.message}
+      <button onClick={() => setToast(null)} aria-label="Tutup pemberitahuan"><X size={17}/></button>
+    </div>, toast.target || document.body)}
+  </>
+}
